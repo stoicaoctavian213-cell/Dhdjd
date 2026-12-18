@@ -53,12 +53,14 @@ jobs:
           echo "Gradle project folder: $DIR"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Debug SiriOverlayActivity
+      - name: Fix SiriOverlayActivity rotate
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           TARGET=$(find . -name "SiriOverlayActivity.kt" | head -n 1)
-          echo "--- Lines 915-940 of $TARGET ---"
-          nl -ba "$TARGET" | sed -n '915,940p'
+          if [ -n "$TARGET" ]; then
+            sed -i 's/androidx\.compose\.ui\.graphics\.drawscope\.rotate(180f)/withTransform({ rotate(180f) })/g' "$TARGET"
+            sed -i 's/androidx\.compose\.ui\.graphics\.drawscope\.rotate(/withTransform({ rotate(/g' "$TARGET"
+          fi
 
       - name: Remove Windows-only Java path
         working-directory: ${{ steps.project.outputs.dir }}
