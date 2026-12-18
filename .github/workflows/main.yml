@@ -53,14 +53,12 @@ jobs:
           echo "Gradle project folder: $DIR"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Fix missing rotate import
+      - name: Debug SiriOverlayActivity
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           TARGET=$(find . -name "SiriOverlayActivity.kt" | head -n 1)
-          if [ -n "$TARGET" ] && ! grep -q "androidx.compose.ui.draw.rotate" "$TARGET"; then
-            sed -i '/^package /a import androidx.compose.ui.draw.rotate' "$TARGET"
-            echo "Added rotate import to $TARGET"
-          fi
+          echo "--- Lines 915-940 of $TARGET ---"
+          nl -ba "$TARGET" | sed -n '915,940p'
 
       - name: Remove Windows-only Java path
         working-directory: ${{ steps.project.outputs.dir }}
